@@ -1,0 +1,1 @@
+- initramfs: Assemble a degraded root RAID array (mdadm last-resort) so the system still boots after losing a mirror disk, instead of hanging in the initramfs waiting for the missing member ([flatcar/Flatcar#798](https://github.com/flatcar/Flatcar/issues/798))

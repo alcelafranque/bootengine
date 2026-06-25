@@ -1,0 +1,23 @@
+[Unit]
+Description=Activate a degraded RAID array required for the root filesystem
+Documentation=https://github.com/flatcar/Flatcar/issues/798
+DefaultDependencies=no
+# Run after udev's incremental RAID assembly, before the root device is needed.
+# NB: deliberately no ConditionPathExists=/sys/module/md_mod. That module is not
+# necessarily loaded yet when the condition is evaluated (conditions are checked
+# once, very early), which would skip this unit permanently and the degraded root
+# would never be assembled. The script is a safe no-op when the root device is
+# already present, and this module is only shipped in the initramfs when mdraid
+# is included, so running unconditionally is correct and robust.
+After=systemd-udev-settle.service
+Before=initrd-root-device.target sysroot.mount
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+StandardOutput=journal+console
+StandardError=journal+console
+ExecStart=/usr/bin/flatcar-degraded-root /dev/disk/by-label/ROOT
+
+[Install]
+WantedBy=initrd.target
